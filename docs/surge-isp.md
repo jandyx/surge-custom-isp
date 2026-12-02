@@ -5,7 +5,7 @@
 只新增一个可见的 `Custom-ISP` 组；`Custom-ISP-Transit` 和 `Custom-ISP-Entry` 隐藏。
 原订阅的 `Claude` 组改成 `Custom-ISP` 在前，其余成员及其顺序完整保留，包括 HK、SG、JP、US 和 DIRECT。
 其他手动 select 组（如 Gemini、ChatGPT）在末尾加入 `Custom-ISP`，不改默认选中；`include-*` / `policy-path` 动态组不动。
-其他订阅策略组不改。不把策略组永久冻结成手工副本。
+除此之外不改订阅策略组。不把策略组永久冻结成手工副本。
 
 ```text
 Claude → Custom-ISP → 选中的 ISP 节点 → Claude 服务
