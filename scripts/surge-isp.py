@@ -239,10 +239,20 @@ def render(source, cfg, target):
     pattern = re.compile(cfg["entry_regex"])
     if not any(pattern.search(n) for n in proxies):
         raise Error("No subscription nodes match the transit filter; refusing a silent DIRECT fallback")
-    # Only insert one member. Preserve the original name, options, order and suffix parameters.
+    # Target gets Custom-ISP first. Preserve the original name, options, order and suffix parameters.
     replaced = re.sub(r"^(\s*select\s*,)", r"\1 " + GROUP + ",", rhs, count=1)
     group_lines = parts["Proxy Group"].splitlines()
     group_lines[group_lines.index(original)] = original.split("=", 1)[0] + "=" + replaced
+    # Every other select group gets it last, before key=value params, so its default stays put.
+    for key, line in groups.items():
+        lhs, other = line.split("=", 1)
+        # Dynamic groups (include-*/policy-path) keep their generated members untouched.
+        if key == target or not re.match(r"\s*select\s*,", other) or re.search(r"include-|policy-path", other):
+            continue
+        tokens = other.split(",")
+        i = next((j for j, t in enumerate(tokens[1:], 1) if re.match(r"\s*[\w-]+\s*=", t)), len(tokens))
+        tokens.insert(i, " " + GROUP)
+        group_lines[group_lines.index(line)] = lhs + "=" + ",".join(tokens)
     # Keep configured order: the default is applied with a policy selection, and
     # reordering here would rewrite the profile every time the user switches.
     nodes = cfg["nodes"]
@@ -252,7 +262,8 @@ def render(source, cfg, target):
                            f'username={q(n["username"])}, password={q(n["password"])}, underlying-proxy={ENTRY}')
     ssids = list(dict.fromkeys(cfg["direct_ssids"]))
     extra_groups = [
-        GROUP + " = select, " + ", ".join(n["name"] for n in nodes),
+        GROUP + " = select, " + ", ".join(n["name"] for n in nodes)
+        + ", icon-url=https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/Server.png",
         f'{TRANSIT} = url-test, include-all-proxies=true, policy-regex-filter={q(cfg["entry_regex"])}, '
         'interval=600, tolerance=100, evaluate-before-use=true, hidden=true',
         f'{ENTRY} = subnet, default={TRANSIT}, '

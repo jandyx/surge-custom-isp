@@ -4,6 +4,7 @@
 
 只新增一个可见的 `Custom-ISP` 组；`Custom-ISP-Transit` 和 `Custom-ISP-Entry` 隐藏。
 原订阅的 `Claude` 组改成 `Custom-ISP` 在前，其余成员及其顺序完整保留，包括 HK、SG、JP、US 和 DIRECT。
+其他手动 select 组（如 Gemini、ChatGPT）在末尾加入 `Custom-ISP`，不改默认选中；`include-*` / `policy-path` 动态组不动。
 其他订阅策略组不改。不把策略组永久冻结成手工副本。
 
 ```text
@@ -92,7 +93,7 @@ make isp-apply PROFILE=AnotherProvider TARGET_GROUP='🤖 Claude'
 首版不接受多来源混合订阅、嵌套 include 或带未管理本地路由层的入口；目标组必须为 `select`。
 找不到目标组、没有中转节点、名称冲突或可能的代理循环都会报错，不静默变成 DIRECT。
 如果原订阅的其他组使用无过滤的 `include-all-proxies`，新增节点会偷偷出现在那些组里；
-首版对此报错，而不是破坏“其他组选项不变”的约定。已有过滤器能排除本地 ISP 的动态组可以使用。
+首版对此报错，而不是让 ISP 节点绕过 `Custom-ISP` 直接混进去。已有过滤器能排除本地 ISP 的动态组可以使用。
 
 默认中转正则 `^🇺🇸` 适用于美国国旗开头的机场节点；其他命名方式通过 `make isp` 修改。
 自建 ISP 名称不能命中这个正则，否则可能将自己纳入自己的中转池。

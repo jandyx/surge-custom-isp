@@ -62,9 +62,16 @@ class RenderTests(unittest.TestCase):
     def test_preserves_original_members_and_other_group_exactly(self):
         s = isp.render(SOURCE, settings(), "Claude")
         self.assertIn("Claude = select, Custom-ISP, Provider, HK01, US01, DIRECT", s)
-        self.assertIn("Apple TV = select, Provider, US01, DIRECT", s)
+        self.assertIn("Apple TV = select, Provider, US01, DIRECT, Custom-ISP", s)
+        self.assertIn("Provider = select, HK01, US01, Custom-ISP", s)
         self.assertNotIn("#!MANAGED-CONFIG", s)
         self.assertEqual(s.count("Custom-ISP = select,"), 1)
+
+    def test_custom_isp_goes_before_group_params(self):
+        src = SOURCE.replace("Apple TV = select, Provider, US01, DIRECT",
+                             'Apple TV = select, Provider, DIRECT, icon-url=https://x.example/a,b.png, policy-regex-filter="a,b"')
+        s = isp.render(src, settings(), "Claude")
+        self.assertIn('Apple TV = select, Provider, DIRECT, Custom-ISP, icon-url=https://x.example/a,b.png, policy-regex-filter="a,b"', s)
 
     def test_repeated_render_uses_original_not_merged_output(self):
         self.assertEqual(isp.render(SOURCE, settings(), "Claude"), isp.render(SOURCE, settings(), "Claude"))
